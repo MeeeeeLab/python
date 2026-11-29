@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-28",
+  "updatedAt": "2026-11-30",
   "projects": [
     {
       "id": "weekend-2026-10-10",
@@ -1079,6 +1079,33 @@
       "javaPath": "projects/2026-11/weekend-2026-11-28.json",
       "guidePath": "projects/2026-11/weekend-2026-11-28.md",
       "javaGuidePath": "projects/2026-11/weekend-2026-11-28.md",
+      "ready": true
+    },
+    {
+      "id": "daily-2026-11-30",
+      "startDate": "2026-11-30",
+      "endDate": "2026-11-30",
+      "kind": "daily",
+      "title": "惰性成绩遍历与HashMap成绩索引",
+      "description": "Python实现独立迭代器按需筛选成绩记录；Java用HashMap按学号维护成绩的新增、替换、查询与删除。",
+      "concepts": [
+        "迭代器协议",
+        "StopIteration",
+        "惰性遍历",
+        "独立迭代器"
+      ],
+      "javaConcepts": [
+        "HashMap",
+        "Map",
+        "键值映射",
+        "平均O(1)"
+      ],
+      "minutes": 50,
+      "javaMinutes": 30,
+      "pythonPath": "projects/2026-11/daily-2026-11-30.json",
+      "javaPath": "projects/2026-11/daily-2026-11-30.json",
+      "guidePath": "projects/2026-11/daily-2026-11-30.md",
+      "javaGuidePath": "projects/2026-11/daily-2026-11-30.md",
       "ready": true
     }
   ]
