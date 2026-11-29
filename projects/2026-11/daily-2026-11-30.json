@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "projectId": "daily-2026-11-30",
+  "track": "python",
+  "title": "可迭代成绩册",
+  "goal": "实现独立迭代器，按需遍历全部或达到阈值的成绩记录。",
+  "prerequisites": [
+    "类与对象",
+    "dataclass",
+    "异常",
+    "列表"
+  ],
+  "filename": "iterator_gradebook.py",
+  "runCommand": "python3 iterator_gradebook.py",
+  "starter": "class PassingIterator:\\n    def __iter__(self):\\n        # TODO\\n        pass\\n\\n    def __next__(self):\\n        # TODO\\n        pass\\n",
+  "solution": "from dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass StudentRecord:\n    student_id: str\n    score: int\n\n    def __post_init__(self) -> None:\n        if not self.student_id.strip():\n            raise ValueError(\"student_id cannot be blank\")\n        if isinstance(self.score, bool) or not isinstance(self.score, int):\n            raise TypeError(\"score must be int\")\n        if not 0 <= self.score <= 100:\n            raise ValueError(\"score must be from 0 to 100\")\n\n\nclass PassingIterator:\n    def __init__(self, records: tuple[StudentRecord, ...], minimum: int) -> None:\n        self._records = records\n        self._minimum = minimum\n        self._index = 0\n\n    def __iter__(self):\n        return self\n\n    def __next__(self) -> StudentRecord:\n        while self._index < len(self._records):\n            current = self._records[self._index]\n            self._index += 1\n            if current.score >= self._minimum:\n                return current\n        raise StopIteration\n\n\nclass GradeBook:\n    def __init__(self) -> None:\n        self._records: list[StudentRecord] = []\n\n    def add(self, record: StudentRecord) -> None:\n        if not isinstance(record, StudentRecord):\n            raise TypeError(\"record must be StudentRecord\")\n        self._records.append(record)\n\n    def __iter__(self):\n        return PassingIterator(tuple(self._records), 0)\n\n    def passing(self, minimum: int = 60):\n        if isinstance(minimum, bool) or not isinstance(minimum, int):\n            raise TypeError(\"minimum must be int\")\n        if not 0 <= minimum <= 100:\n            raise ValueError(\"minimum must be from 0 to 100\")\n        return PassingIterator(tuple(self._records), minimum)\n\n\ndef expect(error_type: type[BaseException], action) -> None:\n    try:\n        action()\n    except error_type:\n        return\n    raise AssertionError(f\"expected {error_type.__name__}\")\n\n\ndef run_checks() -> None:\n    book = GradeBook()\n    book.add(StudentRecord(\"S01\", 58))\n    book.add(StudentRecord(\"S02\", 90))\n    book.add(StudentRecord(\"S03\", 60))\n\n    first = book.passing()\n    assert iter(first) is first\n    assert next(first).student_id == \"S02\"\n    assert next(first).student_id == \"S03\"\n    expect(StopIteration, lambda: next(first))\n    expect(StopIteration, lambda: next(first))\n\n    assert [item.student_id for item in book.passing(90)] == [\"S02\"]\n    assert [item.student_id for item in book] == [\"S01\", \"S02\", \"S03\"]\n    assert [item.student_id for item in book] == [\"S01\", \"S02\", \"S03\"]\n    assert list(GradeBook()) == []\n\n    expect(TypeError, lambda: book.add(\"bad\"))\n    expect(TypeError, lambda: book.passing(True))\n    expect(ValueError, lambda: book.passing(101))\n    expect(ValueError, lambda: StudentRecord(\"\", 70))\n\n\nif __name__ == \"__main__\":\n    run_checks()\n    print(\"iterator-gradebook checks: OK\")\n",
+  "solutionExplanation": [
+    "可迭代GradeBook每次返回新的迭代器，支持重复独立遍历。",
+    "PassingIterator按需扫描并以StopIteration结束，不预先构造筛选列表。",
+    "tuple快照固定本轮遍历内容，避免容器后续修改干扰。"
+  ],
+  "steps": [
+    {
+      "id": "record-contract",
+      "day": "2026-11-30",
+      "title": "固定记录契约",
+      "instruction": "校验学号与0到100整数成绩。",
+      "hint": "bool是int子类，要显式拒绝。",
+      "knowledge": [
+        "dataclass",
+        "边界"
+      ]
+    },
+    {
+      "id": "iterator-protocol",
+      "day": "2026-11-30",
+      "title": "实现迭代器协议",
+      "instruction": "实现返回self的__iter__和按需__next__。",
+      "hint": "结束时抛StopIteration。",
+      "knowledge": [
+        "iterator",
+        "StopIteration"
+      ]
+    },
+    {
+      "id": "lazy-filter",
+      "day": "2026-11-30",
+      "title": "惰性筛选",
+      "instruction": "跳过低分并返回下一条达到阈值的记录。",
+      "hint": "使用while而不是一次性列表。",
+      "knowledge": [
+        "惰性遍历"
+      ]
+    },
+    {
+      "id": "acceptance",
+      "day": "2026-11-30",
+      "title": "运行边界验收",
+      "instruction": "覆盖独立遍历、耗尽、空容器和非法输入。",
+      "hint": "耗尽后再次next仍应失败。",
+      "knowledge": [
+        "测试"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "t1",
+      "label": "正常与多次遍历",
+      "input": "58,90,60; threshold 60/90",
+      "output": "iterator-gradebook checks: OK",
+      "purpose": "验证顺序、筛选和独立迭代器"
+    },
+    {
+      "id": "t2",
+      "label": "耗尽与错误边界",
+      "input": "empty/exhausted/bad record/threshold",
+      "output": "iterator-gradebook checks: OK",
+      "purpose": "验证协议和输入契约"
+    }
+  ],
+  "recall": [
+    {
+      "id": "iterable",
+      "question": "iterable和iterator有什么区别？",
+      "answer": "iterable能返回迭代器；iterator保存流的位置并由next逐项产生数据。"
+    },
+    {
+      "id": "stop",
+      "question": "为什么结束时不能返回None？",
+      "answer": "None可能是合法元素，协议用StopIteration无歧义地表示结束。"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Python 官方教程：Iterators",
+      "url": "https://docs.python.org/3/tutorial/classes.html#iterators",
+      "attribution": "2026-11-30 实际核对，项目为原创教学练习"
+    },
+    {
+      "title": "Python 官方：Iterator Types",
+      "url": "https://docs.python.org/3/library/stdtypes.html#iterator-types",
+      "attribution": "2026-11-30 实际核对，项目为原创教学练习"
+    },
+    {
+      "title": "Python 官方术语表：iterable 与 iterator",
+      "url": "https://docs.python.org/3/glossary.html#term-iterator",
+      "attribution": "2026-11-30 实际核对，项目为原创教学练习"
+    }
+  ]
+}
