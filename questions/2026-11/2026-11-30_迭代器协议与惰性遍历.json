@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-30",
+  "topic": "迭代器协议与惰性遍历",
+  "stage": "主线延伸：类与对象",
+  "estimatedMinutes": 30,
+  "notePath": "notes/2026-11/2026-11-30_迭代器协议与惰性遍历.md",
+  "collectedAt": "2026-11-30",
+  "sources": [
+    {
+      "title": "Python 官方教程：Iterators",
+      "url": "https://docs.python.org/3/tutorial/classes.html#iterators",
+      "kind": "Python 官方教程"
+    },
+    {
+      "title": "Python 官方：Iterator Types",
+      "url": "https://docs.python.org/3/library/stdtypes.html#iterator-types",
+      "kind": "Python 官方标准库"
+    },
+    {
+      "title": "Python 官方术语表：iterable 与 iterator",
+      "url": "https://docs.python.org/3/glossary.html#term-iterator",
+      "kind": "Python 官方文档"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "title": "迭代器的__iter__",
+      "difficulty": "基础",
+      "prompt": "一个迭代器对象的__iter__通常应返回什么？",
+      "answer": 1,
+      "explanation": "迭代器的__iter__返回自身，使它也可用于for和in。",
+      "hint": "iter(iterator) is iterator。",
+      "sourceIndex": 1,
+      "attribution": "依据 2026-11-30 实际阅读的官方资料原创，非官方原题",
+      "options": [
+        "一个完整列表",
+        "self",
+        "None",
+        "第一项"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "short",
+      "title": "遍历结束信号",
+      "difficulty": "基础",
+      "prompt": "__next__没有更多元素时必须抛出什么异常？",
+      "answer": "StopIteration",
+      "explanation": "for循环依靠StopIteration判断迭代结束。",
+      "hint": "不是返回None。",
+      "sourceIndex": 0,
+      "attribution": "依据 2026-11-30 实际阅读的官方资料原创，非官方原题"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "title": "耗尽后的行为",
+      "difficulty": "基础",
+      "prompt": "迭代器已经抛过StopIteration后，再次调用next应怎样？",
+      "answer": 2,
+      "explanation": "官方要求耗尽迭代器之后继续抛StopIteration。",
+      "hint": "不会自动重置。",
+      "sourceIndex": 1,
+      "attribution": "依据 2026-11-30 实际阅读的官方资料原创，非官方原题",
+      "options": [
+        "从头开始",
+        "返回None",
+        "继续抛StopIteration",
+        "删除容器"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "title": "惰性遍历",
+      "difficulty": "基础",
+      "prompt": "为什么PassingIterator不必提前建立所有及格记录的列表？",
+      "answer": "它在每次next调用时继续扫描并只返回下一条符合条件的记录",
+      "explanation": "惰性迭代按需产生元素，避免预先构造完整结果。",
+      "hint": "一次只请求一个结果。",
+      "sourceIndex": 2,
+      "attribution": "依据 2026-11-30 实际阅读的官方资料原创，非官方原题"
+    },
+    {
+      "id": "q5",
+      "type": "code",
+      "title": "可迭代成绩册",
+      "difficulty": "综合",
+      "prompt": "实现独立的及格记录迭代器；覆盖多次遍历、耗尽状态、空容器、错误记录和阈值边界。",
+      "answer": "from dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass StudentRecord:\n    student_id: str\n    score: int\n\n    def __post_init__(self) -> None:\n        if not self.student_id.strip():\n            raise ValueError(\"student_id cannot be blank\")\n        if isinstance(self.score, bool) or not isinstance(self.score, int):\n            raise TypeError(\"score must be int\")\n        if not 0 <= self.score <= 100:\n            raise ValueError(\"score must be from 0 to 100\")\n\n\nclass PassingIterator:\n    def __init__(self, records: tuple[StudentRecord, ...], minimum: int) -> None:\n        self._records = records\n        self._minimum = minimum\n        self._index = 0\n\n    def __iter__(self):\n        return self\n\n    def __next__(self) -> StudentRecord:\n        while self._index < len(self._records):\n            current = self._records[self._index]\n            self._index += 1\n            if current.score >= self._minimum:\n                return current\n        raise StopIteration\n\n\nclass GradeBook:\n    def __init__(self) -> None:\n        self._records: list[StudentRecord] = []\n\n    def add(self, record: StudentRecord) -> None:\n        if not isinstance(record, StudentRecord):\n            raise TypeError(\"record must be StudentRecord\")\n        self._records.append(record)\n\n    def __iter__(self):\n        return PassingIterator(tuple(self._records), 0)\n\n    def passing(self, minimum: int = 60):\n        if isinstance(minimum, bool) or not isinstance(minimum, int):\n            raise TypeError(\"minimum must be int\")\n        if not 0 <= minimum <= 100:\n            raise ValueError(\"minimum must be from 0 to 100\")\n        return PassingIterator(tuple(self._records), minimum)\n\n\ndef expect(error_type: type[BaseException], action) -> None:\n    try:\n        action()\n    except error_type:\n        return\n    raise AssertionError(f\"expected {error_type.__name__}\")\n\n\ndef run_checks() -> None:\n    book = GradeBook()\n    book.add(StudentRecord(\"S01\", 58))\n    book.add(StudentRecord(\"S02\", 90))\n    book.add(StudentRecord(\"S03\", 60))\n\n    first = book.passing()\n    assert iter(first) is first\n    assert next(first).student_id == \"S02\"\n    assert next(first).student_id == \"S03\"\n    expect(StopIteration, lambda: next(first))\n    expect(StopIteration, lambda: next(first))\n\n    assert [item.student_id for item in book.passing(90)] == [\"S02\"]\n    assert [item.student_id for item in book] == [\"S01\", \"S02\", \"S03\"]\n    assert [item.student_id for item in book] == [\"S01\", \"S02\", \"S03\"]\n    assert list(GradeBook()) == []\n\n    expect(TypeError, lambda: book.add(\"bad\"))\n    expect(TypeError, lambda: book.passing(True))\n    expect(ValueError, lambda: book.passing(101))\n    expect(ValueError, lambda: StudentRecord(\"\", 70))\n\n\nif __name__ == \"__main__\":\n    run_checks()\n    print(\"iterator-gradebook checks: OK\")\n",
+      "explanation": "GradeBook每次生成新的PassingIterator；迭代器保存快照、阈值和当前位置并按需筛选。",
+      "hint": "__next__使用while跳过未达阈值的记录。",
+      "sourceIndex": 0,
+      "attribution": "依据 2026-11-30 实际阅读的官方资料原创，非官方原题",
+      "language": "python",
+      "starter": "class PassingIterator:\\n    def __iter__(self):\\n        # TODO\\n        pass\\n\\n    def __next__(self):\\n        # TODO\\n        pass\\n\\nclass GradeBook:\\n    def __iter__(self):\\n        # TODO\\n        pass\\n",
+      "tests": [
+        {
+          "input": "58,90,60; minimum=60/90",
+          "output": "iterator-gradebook checks: OK"
+        },
+        {
+          "input": "empty/exhausted/bad record/bad threshold",
+          "output": "iterator-gradebook checks: OK"
+        }
+      ]
+    }
+  ]
+}
