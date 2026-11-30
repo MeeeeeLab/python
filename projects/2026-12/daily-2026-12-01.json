@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "projectId": "daily-2026-12-01",
+  "track": "python",
+  "title": "按需成绩报告生成器",
+  "goal": "使用生成器逐条产生达到阈值的成绩报告，并验证惰性执行、空输入与阈值边界。",
+  "prerequisites": [
+    "函数与参数校验",
+    "dataclass基础",
+    "迭代器协议"
+  ],
+  "filename": "generator_gradebook.py",
+  "runCommand": "python3 generator_gradebook.py",
+  "starter": "from dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass StudentRecord:\n    name: str\n    score: float\n\ndef passing_reports(records, minimum=60):\n    # TODO: 校验 minimum，并按需 yield 报告\n    pass",
+  "solution": "from dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass StudentRecord:\n    name: str\n    score: float\n\ndef passing_reports(records, minimum=60):\n    if not 0 <= minimum <= 100:\n        raise ValueError(\"minimum must be between 0 and 100\")\n    for record in records:\n        if record.score >= minimum:\n            yield f\"{record.name}:{record.score:g}\"\n\nrecords = [StudentRecord(\"Ada\", 91), StudentRecord(\"Bo\", 59), StudentRecord(\"Chen\", 60)]\nreports = passing_reports(records)\nprint(next(reports))\nprint(list(reports))",
+  "solutionExplanation": [
+    "yield 每次只交出一条报告，不预先建立列表。",
+    "生成器保存当前循环位置，下一次从暂停处继续。",
+    "阈值校验位于生成器体内，因此第一次推进时触发。"
+  ],
+  "steps": [
+    {
+      "id": "py1201_step1",
+      "day": "2026-12-01",
+      "title": "建立不可变记录",
+      "instruction": "定义 StudentRecord，并准备正常、空和边界数据。",
+      "hint": "使用 frozen=True，避免遍历时意外修改记录。",
+      "knowledge": [
+        "dataclass",
+        "不可变对象"
+      ]
+    },
+    {
+      "id": "py1201_step2",
+      "day": "2026-12-01",
+      "title": "实现生成器",
+      "instruction": "校验阈值并逐条 yield 达标报告。",
+      "hint": "不要创建 result 列表。",
+      "knowledge": [
+        "yield",
+        "惰性遍历"
+      ]
+    },
+    {
+      "id": "py1201_step3",
+      "day": "2026-12-01",
+      "title": "验证暂停与恢复",
+      "instruction": "先 next 一次，再把剩余生成器转为列表。",
+      "hint": "第二步只会得到剩余值。",
+      "knowledge": [
+        "next",
+        "生成器状态"
+      ]
+    },
+    {
+      "id": "py1201_step4",
+      "day": "2026-12-01",
+      "title": "验证边界",
+      "instruction": "测试空记录、100 分阈值和非法阈值。",
+      "hint": "非法阈值在推进生成器时触发。",
+      "knowledge": [
+        "边界测试",
+        "异常"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "py1201_test_normal",
+      "label": "正常与边界分数",
+      "input": "Ada=91, Bo=59, Chen=60; minimum=60",
+      "output": "Ada:91\nChen:60",
+      "purpose": "确认顺序与等于阈值时也被包含。"
+    },
+    {
+      "id": "py1201_test_empty",
+      "label": "空输入",
+      "input": "records=[]; minimum=60",
+      "output": "[]",
+      "purpose": "确认空输入不会出错。"
+    },
+    {
+      "id": "py1201_test_invalid",
+      "label": "非法阈值",
+      "input": "minimum=101，并推进生成器",
+      "output": "ValueError: minimum must be between 0 and 100",
+      "purpose": "确认参数边界被拒绝。"
+    }
+  ],
+  "recall": [
+    {
+      "id": "py1201_recall1",
+      "question": "yield 与 return 的核心差异是什么？",
+      "answer": "yield 交出值并保留状态以便恢复；return 结束函数或生成器。"
+    },
+    {
+      "id": "py1201_recall2",
+      "question": "为什么同一个生成器通常不能重新遍历？",
+      "answer": "它保存单一推进状态，耗尽后不会自动重置。"
+    },
+    {
+      "id": "py1201_recall3",
+      "question": "惰性遍历的空间优势是什么？",
+      "answer": "不必预先保存全部结果，可按需保留少量状态。"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Python Language Reference — Yield expressions",
+      "url": "https://docs.python.org/3/reference/expressions.html#yield-expressions",
+      "attribution": "行为与暂停语义依据官方文档；项目情境与测试为原创。"
+    },
+    {
+      "title": "Python Functional Programming HOWTO — Generators",
+      "url": "https://docs.python.org/3/howto/functional.html#generators",
+      "attribution": "生成器与迭代器关系依据官方教程。"
+    }
+  ]
+}
