@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-01",
+  "topic": "生成器函数与yield",
+  "stage": "主线延伸安排：迭代协议之后的生成器",
+  "estimatedMinutes": 25,
+  "notePath": "notes/2026-12/2026-12-01_生成器函数与yield.md",
+  "collectedAt": "2026-12-01",
+  "sources": [
+    {
+      "title": "Python Language Reference — Yield expressions",
+      "url": "https://docs.python.org/3/reference/expressions.html#yield-expressions",
+      "kind": "official documentation"
+    },
+    {
+      "title": "Python Functional Programming HOWTO — Generators",
+      "url": "https://docs.python.org/3/howto/functional.html#generators",
+      "kind": "official tutorial"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "title": "调用生成器函数",
+      "difficulty": "基础",
+      "prompt": "调用一个函数体内含 yield 的生成器函数时，首先得到什么？",
+      "answer": 1,
+      "explanation": "调用会返回生成器对象；函数体的实际推进从请求下一个值时开始。",
+      "hint": "区分“创建生成器”和“推进生成器”。",
+      "sourceIndex": 0,
+      "attribution": "依据 Python 语言参考改编。",
+      "options": [
+        "函数产生的全部值列表",
+        "一个生成器对象",
+        "最后一次 yield 的值",
+        "StopIteration"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "title": "yield后的状态",
+      "difficulty": "基础",
+      "prompt": "生成器执行到 yield 后，局部变量与执行位置会怎样？",
+      "answer": 2,
+      "explanation": "生成器暂停时会保留局部状态与指令位置，下一次从暂停处继续。",
+      "hint": "生成器可以理解为可恢复的函数。",
+      "sourceIndex": 1,
+      "attribution": "依据 Python Functional Programming HOWTO 改编。",
+      "options": [
+        "全部销毁",
+        "复制到全局变量",
+        "保留到下一次恢复",
+        "立刻重新从函数开头执行"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "title": "生成器耗尽",
+      "difficulty": "基础",
+      "prompt": "生成器没有更多值时，next(generator) 会发生什么？",
+      "answer": 0,
+      "explanation": "生成器结束时 next() 抛出 StopIteration；for 循环会自动捕获它。",
+      "hint": "回忆昨天的迭代器协议。",
+      "sourceIndex": 1,
+      "attribution": "依据官方生成器示例编写。",
+      "options": [
+        "抛出 StopIteration",
+        "返回 None",
+        "从头开始",
+        "返回最后一个值"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "title": "惰性执行顺序",
+      "difficulty": "进阶",
+      "prompt": "写出下面代码的全部输出（每行一个值）：\n\ndef numbers():\n    print(\"start\")\n    yield 7\n\ng = numbers()\nprint(\"made\")\nprint(next(g))",
+      "answer": "made\nstart\n7",
+      "explanation": "创建 g 时函数体尚未推进；先输出 made，next(g) 才执行 print(\"start\") 并产生 7。",
+      "hint": "题目实际产生三行输出。",
+      "sourceIndex": 0,
+      "attribution": "依据 yield 的暂停与恢复语义原创变式。"
+    },
+    {
+      "id": "q5",
+      "type": "code",
+      "title": "及格成绩生成器",
+      "difficulty": "进阶",
+      "prompt": "实现 passing_scores(scores, minimum)，按原顺序逐个产生大于等于 minimum 的分数；不得先构造结果列表。",
+      "answer": "def passing_scores(scores, minimum):\n    if not 0 <= minimum <= 100:\n        raise ValueError(\"minimum must be between 0 and 100\")\n    for score in scores:\n        if score >= minimum:\n            yield score",
+      "explanation": "yield 让函数按需产生结果；完整消费仍是 O(n)，但无需保存一份结果列表。",
+      "hint": "先校验阈值，再遍历并在满足条件时 yield。",
+      "sourceIndex": 1,
+      "attribution": "依据官方生成器概念设计的原创练习。",
+      "language": "python",
+      "starter": "def passing_scores(scores, minimum):\n    # 在这里实现\n    pass",
+      "tests": [
+        {
+          "input": "list(passing_scores([59, 60, 88], 60))",
+          "output": "[60, 88]"
+        },
+        {
+          "input": "list(passing_scores([], 60))",
+          "output": "[]"
+        },
+        {
+          "input": "list(passing_scores([100], 100))",
+          "output": "[100]"
+        }
+      ]
+    }
+  ]
+}
