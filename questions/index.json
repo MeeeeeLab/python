@@ -294,6 +294,12 @@
       "topic": "迭代器协议与惰性遍历",
       "path": "questions/2026-11/2026-11-30_迭代器协议与惰性遍历.json",
       "count": 5
+    },
+    {
+      "date": "2026-12-01",
+      "topic": "生成器函数与yield",
+      "path": "questions/2026-12/2026-12-01_生成器函数与yield.json",
+      "count": 5
     }
   ]
 }
