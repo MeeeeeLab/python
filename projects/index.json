@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-01",
+  "updatedAt": "2026-12-03",
   "projects": [
     {
       "id": "weekend-2026-10-10",
@@ -1133,6 +1133,33 @@
       "javaPath": "projects/2026-12/daily-2026-12-01.json",
       "guidePath": "projects/2026-12/daily-2026-12-01.md",
       "javaGuidePath": "projects/2026-12/daily-2026-12-01.md",
+      "ready": true
+    },
+    {
+      "id": "daily-2026-12-03",
+      "startDate": "2026-12-03",
+      "endDate": "2026-12-03",
+      "kind": "daily",
+      "title": "惰性名单与HashSet唯一学号",
+      "description": "Python对比列表推导式与生成器表达式并按需产生及格名单；Java用HashSet规范化、去重和查询学号。",
+      "concepts": [
+        "生成器表达式",
+        "列表推导式",
+        "惰性求值",
+        "迭代器耗尽"
+      ],
+      "javaConcepts": [
+        "HashSet",
+        "Set",
+        "去重",
+        "contains"
+      ],
+      "minutes": 50,
+      "javaMinutes": 30,
+      "pythonPath": "projects/2026-12/daily-2026-12-03.json",
+      "javaPath": "projects/2026-12/daily-2026-12-03.json",
+      "guidePath": "projects/2026-12/daily-2026-12-03.md",
+      "javaGuidePath": "projects/2026-12/daily-2026-12-03.md",
       "ready": true
     }
   ]
