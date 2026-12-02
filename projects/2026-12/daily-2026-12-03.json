@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "projectId": "daily-2026-12-03",
+  "track": "python",
+  "title": "惰性及格名单生成器",
+  "goal": "对比列表推导式与生成器表达式，并按需产生清理后的及格学生姓名。",
+  "prerequisites": [
+    "列表推导式",
+    "生成器与迭代器",
+    "字符串方法"
+  ],
+  "filename": "generator_expression_roster.py",
+  "runCommand": "python3 generator_expression_roster.py",
+  "starter": "def passing_names(records, minimum=60):\n    # TODO: 校验 minimum，并返回生成器表达式\n    pass",
+  "solution": "def passing_names(records, minimum=60):\n    if not 0 <= minimum <= 100:\n        raise ValueError(\"minimum must be between 0 and 100\")\n    return (\n        name.strip().title()\n        for name, score in records\n        if name.strip() and score >= minimum\n    )",
+  "solutionExplanation": [
+    "函数先完成参数校验。",
+    "生成器表达式只在消费时计算姓名。",
+    "过滤条件同时排除空姓名并处理分数边界。"
+  ],
+  "steps": [
+    {
+      "id": "py1203_step1",
+      "day": "2026-12-03",
+      "title": "写出两种推导形式",
+      "instruction": "用相同条件分别建立列表和生成器。",
+      "hint": "只改变最外层括号。",
+      "knowledge": [
+        "列表推导式",
+        "生成器表达式"
+      ]
+    },
+    {
+      "id": "py1203_step2",
+      "day": "2026-12-03",
+      "title": "按需清理姓名",
+      "instruction": "在表达式中 strip、title 并筛选分数。",
+      "hint": "先排除清理后为空的姓名。",
+      "knowledge": [
+        "字符串处理",
+        "过滤"
+      ]
+    },
+    {
+      "id": "py1203_step3",
+      "day": "2026-12-03",
+      "title": "追踪消费状态",
+      "instruction": "先 next 一次，再将剩余值转列表。",
+      "hint": "同一个生成器不会重置。",
+      "knowledge": [
+        "next",
+        "耗尽"
+      ]
+    },
+    {
+      "id": "py1203_step4",
+      "day": "2026-12-03",
+      "title": "验证边界",
+      "instruction": "测试空输入、100分阈值与非法阈值。",
+      "hint": "校验写在返回表达式之前。",
+      "knowledge": [
+        "边界测试",
+        "异常"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "py1203_test_normal",
+      "label": "正常与边界分数",
+      "input": "Ada=91, Bo=59, Chen=60; minimum=60",
+      "output": "Ada\nChen",
+      "purpose": "确认清理、顺序与等于阈值。"
+    },
+    {
+      "id": "py1203_test_empty",
+      "label": "空输入",
+      "input": "records=[]",
+      "output": "[]",
+      "purpose": "确认空输入安全。"
+    },
+    {
+      "id": "py1203_test_invalid",
+      "label": "非法阈值",
+      "input": "minimum=101",
+      "output": "ValueError: minimum must be between 0 and 100",
+      "purpose": "确认立即拒绝非法阈值。"
+    }
+  ],
+  "recall": [
+    {
+      "id": "py1203_recall1",
+      "question": "圆括号推导式返回什么？",
+      "answer": "返回生成器迭代器。"
+    },
+    {
+      "id": "py1203_recall2",
+      "question": "什么时候列表推导式更合适？",
+      "answer": "需要索引、长度、反复遍历或保存完整结果时。"
+    },
+    {
+      "id": "py1203_recall3",
+      "question": "生成器表达式的主要空间特点是什么？",
+      "answer": "不预先保存全部结果，通常只保留少量迭代状态。"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Python Language Reference — Generator expressions",
+      "url": "https://docs.python.org/3/reference/expressions.html#generator-expressions",
+      "attribution": "语法与惰性行为依据官方文档。"
+    },
+    {
+      "title": "Python Functional Programming HOWTO",
+      "url": "https://docs.python.org/3/howto/functional.html#generator-expressions-and-list-comprehensions",
+      "attribution": "列表与生成器对比依据官方教程；项目为原创。"
+    }
+  ]
+}
