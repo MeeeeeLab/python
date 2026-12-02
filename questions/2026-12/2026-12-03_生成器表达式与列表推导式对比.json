@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-03",
+  "topic": "生成器表达式与列表推导式对比",
+  "stage": "主线延伸安排：生成器与惰性处理",
+  "estimatedMinutes": 25,
+  "notePath": "notes/2026-12/2026-12-03_生成器表达式与列表推导式对比.md",
+  "collectedAt": "2026-12-03",
+  "sources": [
+    {
+      "title": "Python Language Reference — Generator expressions",
+      "url": "https://docs.python.org/3/reference/expressions.html#generator-expressions",
+      "kind": "official documentation"
+    },
+    {
+      "title": "Python Functional Programming HOWTO — Generator expressions and list comprehensions",
+      "url": "https://docs.python.org/3/howto/functional.html#generator-expressions-and-list-comprehensions",
+      "kind": "official tutorial"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "title": "外层符号与返回类型",
+      "difficulty": "基础",
+      "prompt": "表达式 (x * x for x in range(3)) 的结果是什么类型？",
+      "answer": 1,
+      "explanation": "圆括号包围的推导形式返回生成器迭代器。",
+      "hint": "与方括号列表推导式对比。",
+      "sourceIndex": 0,
+      "attribution": "依据 Python 语言参考改编。",
+      "options": [
+        "list",
+        "generator",
+        "tuple",
+        "set"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "title": "惰性求值",
+      "difficulty": "基础",
+      "prompt": "对大量数据只遍历一次时，生成器表达式相对列表推导式的主要优势是什么？",
+      "answer": 2,
+      "explanation": "生成器按需计算，无需先把全部结果保存成列表。",
+      "hint": "关注中间结果的存储。",
+      "sourceIndex": 1,
+      "attribution": "依据官方 HOWTO 改编。",
+      "options": [
+        "自动排序",
+        "支持随机索引",
+        "通常占用更少额外内存",
+        "可以无限次重新遍历"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "title": "耗尽后的行为",
+      "difficulty": "基础",
+      "prompt": "g = (x for x in [1, 2])；先执行 list(g)，再执行 list(g)，第二次得到什么？",
+      "answer": 0,
+      "explanation": "第一次已耗尽同一个生成器，第二次没有剩余值。",
+      "hint": "生成器保存单一推进状态。",
+      "sourceIndex": 0,
+      "attribution": "依据生成器迭代语义原创变式。",
+      "options": [
+        "[]",
+        "[1, 2]",
+        "[2]",
+        "抛出TypeError"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "title": "列表与生成器输出",
+      "difficulty": "进阶",
+      "prompt": "写出下面两行输出：\n\nvalues = [x * 2 for x in range(3)]\nstream = (x * 2 for x in range(3))\nprint(values)\nprint(next(stream))",
+      "answer": "[0, 2, 4]\n0",
+      "explanation": "列表立即包含全部三个值；生成器第一次推进只产生0。",
+      "hint": "range(3) 是 0、1、2。",
+      "sourceIndex": 1,
+      "attribution": "依据官方对比示例原创变式。"
+    },
+    {
+      "id": "q5",
+      "type": "code",
+      "title": "按需筛选姓名",
+      "difficulty": "进阶",
+      "prompt": "实现 passing_names(records, minimum)，返回生成器表达式：清理姓名并只产生达到阈值的姓名。",
+      "answer": "def passing_names(records, minimum=60):\n    if not 0 <= minimum <= 100:\n        raise ValueError(\"minimum must be between 0 and 100\")\n    return (\n        name.strip().title()\n        for name, score in records\n        if name.strip() and score >= minimum\n    )",
+      "explanation": "函数先校验阈值，再返回按需筛选和规范化姓名的生成器。",
+      "hint": "外层用圆括号，不要先建立结果列表。",
+      "sourceIndex": 1,
+      "attribution": "依据官方生成器表达式概念设计的原创练习。",
+      "language": "python",
+      "starter": "def passing_names(records, minimum=60):\n    # 返回生成器表达式\n    pass",
+      "tests": [
+        {
+          "input": "list(passing_names([(\" ada \", 91), (\"Bo\", 59), (\"chen\", 60)]))",
+          "output": "['Ada', 'Chen']"
+        },
+        {
+          "input": "list(passing_names([], 60))",
+          "output": "[]"
+        },
+        {
+          "input": "list(passing_names([(\"Exact\", 100)], 100))",
+          "output": "['Exact']"
+        }
+      ]
+    }
+  ]
+}
